@@ -79,14 +79,22 @@ function buildDcisBlock(caseData) {
   const clipLine = `PREVIOUS BIOPSY SITE CHANGES${clip ? ` AND ${upper(clip)} CLIP` : ' AND CLIP'} PRESENT`;
 
   let marginLine = '';
-  if (m.status === 'All margins negative for DCIS') {
-    const dist = m.distanceMm != null && m.distanceMm !== '' ? `${m.distanceMm} MM` : '';
-    const closest = (m.closestMargins || []).join(', ');
-    marginLine = `MARGINS STATUS: ALL MARGINS NEGATIVE FOR DCIS` +
-      (closest ? `; CLOSEST MARGIN ${closest.toUpperCase()}${dist ? ` AT ${dist}` : ''}` : '');
-  } else if (m.status === 'DCIS present at margin') {
-    const sides = (m.involvedMargins || []).map((x) => upper(x.side)).join(', ');
-    marginLine = `MARGINS STATUS: DCIS PRESENT AT MARGIN${sides ? ` (${sides})` : ''}`;
+  if (/not applicable/i.test(m.dcisStatus || '')) {
+    marginLine = '';
+  } else if (/greater than 2 mm/i.test(m.dcisStatus || '')) {
+    marginLine = 'MARGINS STATUS: NEGATIVE (>2 MM)';
+  } else if (/within 0-2 mm/i.test(m.dcisStatus || '')) {
+    const atInk = (m.dcisAtInk || []).map(s => s.toUpperCase());
+    const lt1   = (m.dcisLt1mm || []).map(s => s.toUpperCase());
+    const to2   = (m.dcis1to2mm || []).map(s => s.toUpperCase());
+    if (atInk.length) {
+      marginLine = `MARGINS STATUS: POSITIVE AT INK (${atInk.join(', ')})`;
+      if (lt1.length) marginLine += `; CLOSE <1MM (${lt1.join(', ')})`;
+      if (to2.length) marginLine += `; CLOSE 1-2MM (${to2.join(', ')})`;
+    } else {
+      const closeParts = [...lt1.map(s => `${s} <1MM`), ...to2.map(s => `${s} 1-2MM`)];
+      marginLine = `MARGINS STATUS: CLOSE${closeParts.length ? ` (${closeParts.join(', ')})` : ''}`;
+    }
   }
 
   lines.push(

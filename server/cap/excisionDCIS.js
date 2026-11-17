@@ -71,20 +71,18 @@ export function renderCapSynopticDCIS(caseData) {
   );
 
   const marginLines = [];
-  if (m.status) marginLines.push(`  Margin Status: ${m.status}`);
-  if (m.status === 'All margins negative for DCIS') {
-    if (m.distanceMm != null && m.distanceMm !== '') {
-      marginLines.push(`  Distance from DCIS to Closest Margin: ${m.distanceMm} mm`);
-    }
-    if (Array.isArray(m.closestMargins) && m.closestMargins.length) {
-      marginLines.push(`  Closest Margin(s) to DCIS: ${m.closestMargins.join(', ')}`);
-    }
-  }
-  if (m.status === 'DCIS present at margin' && Array.isArray(m.involvedMargins) && m.involvedMargins.length) {
-    marginLines.push('  Margin(s) Involved by DCIS:');
-    for (const mg of m.involvedMargins) {
-      const extent = mg.extent ? ` — ${mg.extent}` : '';
-      marginLines.push(`    • ${mg.side}${extent}`);
+  if (m.dcisStatus) {
+    marginLines.push(`  Margin Status: ${m.dcisStatus}`);
+    if (/within 0-2 mm/i.test(m.dcisStatus)) {
+      if (Array.isArray(m.dcisAtInk) && m.dcisAtInk.length) {
+        marginLines.push(`  Positive at Ink: ${m.dcisAtInk.join(', ')}`);
+      }
+      if (Array.isArray(m.dcisLt1mm) && m.dcisLt1mm.length) {
+        marginLines.push(`  Close (<1 mm): ${m.dcisLt1mm.join(', ')}`);
+      }
+      if (Array.isArray(m.dcis1to2mm) && m.dcis1to2mm.length) {
+        marginLines.push(`  Close (1–2 mm): ${m.dcis1to2mm.join(', ')}`);
+      }
     }
   }
   sections.push(section('MARGINS', marginLines));
