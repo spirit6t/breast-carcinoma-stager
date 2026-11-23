@@ -146,10 +146,14 @@ export function createEmptyLungCase() {
     receivedDate: null,
 
     // Procedure
-    resectionType:   null,   // 'wedge' | 'segmentectomy' | 'lobectomy' | 'completion_lobectomy' | 'sleeve_lobectomy' | 'bilobectomy' | 'pneumonectomy'
-    treatmentStatus: 'p',   // 'p' | 'yp' | 'r'
-    laterality:      null,   // 'left' | 'right'
-    lobe:            null,   // 'RUL' | 'RML' | 'RLL' | 'LUL' | 'LLL' | 'main_bronchus'
+    resectionType:    null,   // 'wedge' | 'segmentectomy' | 'lobectomy' | 'completion_lobectomy' | 'sleeve_lobectomy' | 'bilobectomy' | 'pneumonectomy'
+    treatmentStatus:  'p',   // 'p' | 'yp' | 'r'
+    synchronousTumors: 'Not applicable',  // CAP required — 'Not applicable' | description
+    laterality:       null,   // 'left' | 'right'
+    lobe:             null,   // 'RUL' | 'RML' | 'RLL' | 'LUL' | 'LLL' | 'main_bronchus'
+
+    // Tumor — site
+    tumorSite: null,   // free text: 'right upper lobe', 'left lower lobe', etc.
 
     // Tumor — histology
     histologicType:      null,   // see HISTOLOGIC_TYPES
@@ -194,6 +198,7 @@ export function createEmptyLungCase() {
 
     // Lymph nodes
     nodes: {
+      priorLnProcedures:  'No known prior lymph node sampling performed',  // CAP required
       pnCategory:         null,   // 'NX' | 'N0' | 'N1' | 'N2a' | 'N2b' | 'N3'
       positiveStations:   [],     // IASLC station descriptions
       examinedStations:   [],     // all examined

@@ -126,13 +126,14 @@ function buildSynoptic(c) {
   const specimenLines = ['SPECIMEN'];
   const procLabel = c.resectionType ? tc(RESECTION_LABELS[c.resectionType] || c.resectionType) : 'Not specified';
   specimenLines.push(ind(row('Procedure', procLabel)));
-  specimenLines.push(ind(row('Treatment Status', c.treatmentStatus === 'yp' ? 'Post-neoadjuvant (yp)' : c.treatmentStatus === 'r' ? 'Recurrence (r)' : 'Primary (p)')));
+  specimenLines.push(ind(row('Synchronous Tumors', c.synchronousTumors || 'Not applicable')));
   specimenLines.push(ind(row('Specimen Laterality', tc(c.laterality || ''))));
   specimenLines.push(ind(row('Lobe', LOBE_LABELS[c.lobe] || tc(c.lobe || ''))));
   sections.push(specimenLines.filter(Boolean).join('\n'));
 
   // Tumor
   const tumorLines = ['TUMOR'];
+  tumorLines.push(ind(row('Tumor Site', c.tumorSite || tc(LOBE_LABELS[c.lobe] || c.lobe || 'Not specified'))));
   if (c.histologicType) {
     let typeStr = tc(c.histologicType.replace(/_/g, ' '));
     if (c.mucinous === true) typeStr += ', mucinous';
@@ -148,6 +149,14 @@ function buildSynoptic(c) {
       ? `${c.iaslcGradeLabel}${c.iaslcGradeRationale ? ' (' + c.iaslcGradeRationale + ')' : ''}`
       : (gradeLabel[c.histologicGrade] || c.histologicGrade);
     tumorLines.push(ind(row('Histologic Grade (IASLC)', gradeStr)));
+  }
+  // Tumor focality — always required
+  const focalityStr = c.multifocal ? 'Multifocal' : 'Single focus';
+  tumorLines.push(ind(row('Tumor Focality', focalityStr)));
+  if (c.multifocal) {
+    for (const n of (c.multifocalNodules || [])) {
+      tumorLines.push(ind(`   Nodule: ${n.location || '?'}, ${n.sizeCm} cm, ${n.sameLobe ? 'same lobe' : 'different lobe'}`));
+    }
   }
   if (c.invasiveSizeCm != null) tumorLines.push(ind(row('Invasive Tumor Size', `${c.invasiveSizeCm} cm`)));
   if (c.totalSizeCm != null)    tumorLines.push(ind(row('Total Tumor Size', `${c.totalSizeCm} cm`)));
@@ -174,15 +183,8 @@ function buildSynoptic(c) {
       tumorLines.push(ind(row('Involved Structures', c.adjacentStructures.join(', '))));
     }
   }
-  if (c.multifocal) {
-    tumorLines.push(ind(row('Multifocal Tumors', 'Yes')));
-    for (const n of (c.multifocalNodules || [])) {
-      tumorLines.push(ind(`   Nodule: ${n.location || '?'}, ${n.sizeCm} cm, ${n.sameLobe ? 'same lobe' : 'different lobe'}`));
-    }
-  }
-  if (c.treatmentEffect && c.treatmentEffect !== 'No known presurgical therapy') {
-    tumorLines.push(ind(row('Treatment Effect', c.treatmentEffect)));
-  }
+  // Treatment effect — always required
+  tumorLines.push(ind(row('Treatment Effect', c.treatmentEffect || 'No known presurgical therapy')));
   sections.push(tumorLines.join('\n'));
 
   // Margins
@@ -214,13 +216,13 @@ function buildSynoptic(c) {
 
   // Nodes
   const nodeLines = ['REGIONAL LYMPH NODES'];
+  nodeLines.push(ind(row('Prior Lymph Node Procedures', nodes.priorLnProcedures || 'No known prior lymph node sampling performed')));
   if (nodes.nodesPositive != null) nodeLines.push(ind(row('Number of Nodes with Tumor', nodes.nodesPositive)));
   if (nodes.positiveStations?.length) nodeLines.push(ind(row('Nodal Site(s) with Tumor', nodes.positiveStations.join(', '))));
   if (nodes.nodesExamined != null) nodeLines.push(ind(row('Number of Nodes Examined', nodes.nodesExamined)));
   if (nodes.examinedStations?.length) nodeLines.push(ind(row('Examined Stations', nodes.examinedStations.join(', '))));
   if (nodes.extranodalExtension) nodeLines.push(ind(row('Extranodal Extension', tc(nodes.extranodalExtension.replace(/_/g, ' ')))));
   if (nodes.largestDepositMm != null) nodeLines.push(ind(row('Largest Metastatic Deposit', `${nodes.largestDepositMm} mm`)));
-  if (nodeLines.length === 1) nodeLines.push(ind('Not applicable / no nodes submitted'));
   sections.push(nodeLines.join('\n'));
 
   // Metastasis
@@ -232,6 +234,8 @@ function buildSynoptic(c) {
 
   // pTNM
   const stageLines = ['pTNM CLASSIFICATION (AJCC 9th Edition)'];
+  const modClass = s.yPrefix ? 'Post-neoadjuvant (yp)' : s.rPrefix ? 'Recurrence (r)' : 'Not applicable';
+  stageLines.push(ind(row('Modified Classification', modClass)));
   const prefix = s.yPrefix ? 'yp' : s.rPrefix ? 'r' : 'p';
   if (s.ptCategory) {
     const pt = `${prefix}${s.ptCategory.replace(/^p/, '')}`;
