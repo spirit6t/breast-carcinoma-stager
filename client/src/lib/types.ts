@@ -402,8 +402,55 @@ export interface PlacentaWeightPercentile {
   isLarge: boolean;
   p10: number | null;
   p90: number | null;
-  source: 'A-1' | 'A-2' | null;
+  source: 'A-1' | 'A-2' | 'A-8' | null;
   outOfRange?: boolean;
+}
+
+export interface TwinPlacentaShare {
+  cordClamps: number;
+  pctOfDisc: number | null;
+  weightG: number | null;
+  cordVessels: number;
+  findings: {
+    cord: PlacentaComponentFinding;
+    membranes: PlacentaComponentFinding;
+    disc: PlacentaComponentFinding;
+    villiDecidua: PlacentaComponentFinding;
+  };
+  additionalLines: string[];
+}
+
+export interface TwinPlacentaCaseData {
+  version: number;
+  organ: 'placenta';
+  mode: 'placenta-twin';
+  receivedDate: string | null;
+  specimenDesignation: string;
+  gestationalAgeWeeks: number | null;
+  deliveryMethod: 'vaginal' | 'assisted_vaginal' | 'cesarean' | 'other' | null;
+  deliveryMethodOther: string;
+  clinicalHistory: string;
+  chorionicity: 'DCDA' | 'MCDA' | 'MCMA' | null;
+  fusedDisc: boolean;
+  dividingMembrane: string;
+  twinA: TwinPlacentaShare;
+  twinB: TwinPlacentaShare;
+  combinedWeightG: number | null;
+  weightPercentile: PlacentaWeightPercentile | null;
+  anastomoses: {
+    aaCount: number | null;
+    vvCount: number | null;
+    avAtoB: number | null;
+    avBtoA: number | null;
+  };
+  vascularEquatorPctA: number | null;
+  vascularEquatorPctB: number | null;
+  additionalDiagnosisLines: string[];
+  caseComment: string;
+  references: string[];
+  cpt: string;
+  reportText: string;
+  updatedAt: string;
 }
 
 export interface PlacentaCaseData {
@@ -704,7 +751,7 @@ export interface ProstateResectionCaseData {
   caseComment: string | null;
 }
 
-export type AnyCase = CaseData | EndometrialCaseData | PathologyCaseData | ProstateCaseData | LungCaseData | PlacentaCaseData | KidneyCaseData | ColonCaseData | OvaryCaseData | ProstateResectionCaseData;
+export type AnyCase = CaseData | EndometrialCaseData | PathologyCaseData | ProstateCaseData | LungCaseData | PlacentaCaseData | TwinPlacentaCaseData | KidneyCaseData | ColonCaseData | OvaryCaseData | ProstateResectionCaseData;
 
 export interface Settings {
   provider: 'anthropic' | 'openai';

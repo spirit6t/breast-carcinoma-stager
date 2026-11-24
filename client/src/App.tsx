@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import type { AnyCase, CaseData, PathologyCaseData, Settings } from './lib/types';
-import { createEmptyCase, createEmptyEndometrialCase, createEmptyPathologyCase, createEmptyProstateCase, createEmptyLungCase, createEmptyPlacentaCase, createEmptyKidneyCase, createEmptyColonCase, createEmptyOvaryCase, createEmptyProstateResectionCase, computeDCISStage, computeInvasiveStage } from './lib/caseModel';
+import { createEmptyCase, createEmptyEndometrialCase, createEmptyPathologyCase, createEmptyProstateCase, createEmptyLungCase, createEmptyPlacentaCase, createEmptyTwinPlacentaCase, createEmptyKidneyCase, createEmptyColonCase, createEmptyOvaryCase, createEmptyProstateResectionCase, computeDCISStage, computeInvasiveStage } from './lib/caseModel';
 import { autosaveCase, loadAutosavedCase, loadSettings, saveSettings } from './lib/storage';
 import { SettingsPanel } from './components/SettingsPanel';
 import { AgentPane } from './components/AgentPane';
 import { ReportPreview } from './components/ReportPreview';
 
-type OrganType = 'breast' | 'endometrium' | 'pathology' | 'prostate' | 'prostate-resection' | 'lung' | 'placenta' | 'kidney' | 'colon' | 'ovary';
+type OrganType = 'breast' | 'endometrium' | 'pathology' | 'prostate' | 'prostate-resection' | 'lung' | 'placenta' | 'placenta-twin' | 'kidney' | 'colon' | 'ovary';
 
 function OrganSelector({ onSelect }: { onSelect: (organ: OrganType) => void }) {
   return (
@@ -45,8 +45,13 @@ function OrganSelector({ onSelect }: { onSelect: (organ: OrganType) => void }) {
         </div>
         <div className="organ-card" onClick={() => onSelect('placenta')}>
           <div className="organ-card-icon">🤰</div>
-          <div className="organ-card-title">Placenta</div>
+          <div className="organ-card-title">Placenta (Singleton)</div>
           <div className="organ-card-desc">Singleton placenta — weight percentile for gestational age, Amsterdam terminology, CPT billing</div>
+        </div>
+        <div className="organ-card" onClick={() => onSelect('placenta-twin')}>
+          <div className="organ-card-icon">🤰</div>
+          <div className="organ-card-title">Placenta (Twin)</div>
+          <div className="organ-card-desc">Twin placenta (DCDA / MCDA / MCMA) — chorionicity, anastomoses, per-twin findings, DCDA combined weight percentile (Appendix A-8), Amsterdam terminology</div>
         </div>
         <div className="organ-card" onClick={() => onSelect('kidney')}>
           <div className="organ-card-icon">🫘</div>
@@ -79,7 +84,7 @@ export default function App() {
   // Auto-compute breast staging only
   useEffect(() => {
     const org = (caseState as any)?.organ;
-    if (!caseState || org === 'endometrium' || org === 'pathology' || org === 'prostate' || org === 'prostate-resection' || org === 'lung' || org === 'placenta' || org === 'kidney' || org === 'colon' || org === 'ovary') return;
+    if (!caseState || org === 'endometrium' || org === 'pathology' || org === 'prostate' || org === 'prostate-resection' || org === 'lung' || org === 'placenta' || org === 'kidney' || org === 'colon' || org === 'ovary') return;  // eslint-disable-line no-unused-vars
     const bc = caseState as CaseData;
     const computed =
       bc.mode === 'excision-invasive'
@@ -128,6 +133,8 @@ export default function App() {
       ? createEmptyProstateCase()
       : organ === 'lung'
       ? createEmptyLungCase()
+      : organ === 'placenta-twin'
+      ? createEmptyTwinPlacentaCase()
       : organ === 'placenta'
       ? createEmptyPlacentaCase()
       : organ === 'kidney'
@@ -178,6 +185,8 @@ export default function App() {
     ? 'Prostate Resection'
     : organ === 'lung'
     ? 'Lung Carcinoma'
+    : organ === 'placenta' && (caseState as any)?.mode === 'placenta-twin'
+    ? 'Twin Placenta'
     : organ === 'placenta'
     ? 'Placenta'
     : organ === 'kidney'

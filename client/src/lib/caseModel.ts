@@ -1,4 +1,4 @@
-import type { CaseData, EndometrialCaseData, PathologyCaseData, ProstateCaseData, LungCaseData, PlacentaCaseData, KidneyCaseData, ColonCaseData, OvaryCaseData, ProstateResectionCaseData, Mode } from './types';
+import type { CaseData, EndometrialCaseData, PathologyCaseData, ProstateCaseData, LungCaseData, PlacentaCaseData, TwinPlacentaCaseData, KidneyCaseData, ColonCaseData, OvaryCaseData, ProstateResectionCaseData, Mode } from './types';
 
 export function computeDCISStage(
   cap: CaseData['cap']
@@ -412,6 +412,46 @@ export function createEmptyPlacentaCase(): PlacentaCaseData {
     references: [
       'Khong TY, Mooney EE, Ariel I, et al. Sampling and Definitions of Placental Lesions: Amsterdam Placental Workshop Group Consensus Statement. Arch Pathol Lab Med. 2016;140(7):698-713.',
     ],
+    cpt: '88307',
+    reportText: '',
+    updatedAt: new Date().toISOString(),
+  };
+}
+
+function emptyTwinFindings() {
+  return {
+    cord:         { normal: true as const, line: '' },
+    membranes:    { normal: true as const, line: '' },
+    disc:         { normal: true as const, line: '' },
+    villiDecidua: { normal: true as const, line: '' },
+  };
+}
+
+export function createEmptyTwinPlacentaCase(): TwinPlacentaCaseData {
+  const AMSTERDAM_REF = 'Khong TY, Mooney EE, Ariel I, et al. Sampling and Definitions of Placental Lesions: Amsterdam Placental Workshop Group Consensus Statement. Arch Pathol Lab Med. 2016;140(7):698-713.';
+  return {
+    version: 1,
+    organ: 'placenta',
+    mode: 'placenta-twin',
+    receivedDate: null,
+    specimenDesignation: '',
+    gestationalAgeWeeks: null,
+    deliveryMethod: null,
+    deliveryMethodOther: '',
+    clinicalHistory: '',
+    chorionicity: null,
+    fusedDisc: true,
+    dividingMembrane: '',
+    twinA: { cordClamps: 1, pctOfDisc: null, weightG: null, cordVessels: 3, findings: emptyTwinFindings(), additionalLines: [] },
+    twinB: { cordClamps: 2, pctOfDisc: null, weightG: null, cordVessels: 3, findings: emptyTwinFindings(), additionalLines: [] },
+    combinedWeightG: null,
+    weightPercentile: null,
+    anastomoses: { aaCount: null, vvCount: null, avAtoB: null, avBtoA: null },
+    vascularEquatorPctA: null,
+    vascularEquatorPctB: null,
+    additionalDiagnosisLines: [],
+    caseComment: '',
+    references: [AMSTERDAM_REF],
     cpt: '88307',
     reportText: '',
     updatedAt: new Date().toISOString(),

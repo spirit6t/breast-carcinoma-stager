@@ -12,7 +12,7 @@ import { ENDO_TOOL_SCHEMAS, ENDO_SYSTEM_PROMPT, executeEndoTool } from './endome
 import { PATHOLOGY_TOOL_SCHEMAS, PATHOLOGY_SYSTEM_PROMPT, executePathologyTool } from './pathology/agentTools.js';
 import { PROSTATE_TOOL_SCHEMAS, PROSTATE_SYSTEM_PROMPT, executeProstateTool } from './prostate/agentTools.js';
 import { LUNG_TOOL_SCHEMAS, LUNG_SYSTEM_PROMPT, executeLungTool } from './lung/agentTools.js';
-import { PLACENTA_TOOL_SCHEMAS, PLACENTA_SYSTEM_PROMPT, executePlacentaTool } from './placenta/agentTools.js';
+import { PLACENTA_TOOL_SCHEMAS, PLACENTA_SYSTEM_PROMPT, executePlacentaTool, TWIN_PLACENTA_TOOL_SCHEMAS, TWIN_PLACENTA_SYSTEM_PROMPT, executeTwinPlacentaTool } from './placenta/agentTools.js';
 import { KIDNEY_TOOL_SCHEMAS, KIDNEY_SYSTEM_PROMPT, executeKidneyTool } from './kidney/agentTools.js';
 import { COLON_TOOL_SCHEMAS, COLON_SYSTEM_PROMPT, executeColonTool } from './colon/agentTools.js';
 import { OVARY_TOOL_SCHEMAS, OVARY_SYSTEM_PROMPT, executeOvaryTool } from './ovary/agentTools.js';
@@ -35,44 +35,48 @@ export async function runAgent({ provider, apiKey, model, caseState, userMessage
   }
 
   const organ = caseState?.organ;
-  const isEndo      = organ === 'endometrium';
-  const isPathology = organ === 'pathology';
-  const isProstate  = organ === 'prostate';
-  const isLung      = organ === 'lung';
-  const isPlacenta  = organ === 'placenta';
-  const isKidney    = organ === 'kidney';
-  const isColon     = organ === 'colon';
-  const isOvary     = organ === 'ovary';
+  const isEndo       = organ === 'endometrium';
+  const isPathology  = organ === 'pathology';
+  const isProstate   = organ === 'prostate';
+  const isLung       = organ === 'lung';
+  const isPlacenta   = organ === 'placenta';
+  const isTwinPlacenta = isPlacenta && caseState?.mode === 'placenta-twin';
+  const isKidney     = organ === 'kidney';
+  const isColon      = organ === 'colon';
+  const isOvary      = organ === 'ovary';
   const isProstateRP = organ === 'prostate-resection';
-  const tools     = isProstateRP  ? PROSTATE_RP_TOOL_SCHEMAS
-                  : isOvary     ? OVARY_TOOL_SCHEMAS
-                  : isColon     ? COLON_TOOL_SCHEMAS
-                  : isKidney    ? KIDNEY_TOOL_SCHEMAS
-                  : isPlacenta  ? PLACENTA_TOOL_SCHEMAS
-                  : isLung      ? LUNG_TOOL_SCHEMAS
-                  : isProstate  ? PROSTATE_TOOL_SCHEMAS
-                  : isPathology ? PATHOLOGY_TOOL_SCHEMAS
-                  : isEndo      ? ENDO_TOOL_SCHEMAS
+  const tools     = isProstateRP   ? PROSTATE_RP_TOOL_SCHEMAS
+                  : isOvary        ? OVARY_TOOL_SCHEMAS
+                  : isColon        ? COLON_TOOL_SCHEMAS
+                  : isKidney       ? KIDNEY_TOOL_SCHEMAS
+                  : isTwinPlacenta ? TWIN_PLACENTA_TOOL_SCHEMAS
+                  : isPlacenta     ? PLACENTA_TOOL_SCHEMAS
+                  : isLung         ? LUNG_TOOL_SCHEMAS
+                  : isProstate     ? PROSTATE_TOOL_SCHEMAS
+                  : isPathology    ? PATHOLOGY_TOOL_SCHEMAS
+                  : isEndo         ? ENDO_TOOL_SCHEMAS
                   : TOOL_SCHEMAS;
-  const sysPrompt = isProstateRP  ? PROSTATE_RP_SYSTEM_PROMPT
-                  : isOvary     ? OVARY_SYSTEM_PROMPT
-                  : isColon     ? COLON_SYSTEM_PROMPT
-                  : isKidney    ? KIDNEY_SYSTEM_PROMPT
-                  : isPlacenta  ? PLACENTA_SYSTEM_PROMPT
-                  : isLung      ? LUNG_SYSTEM_PROMPT
-                  : isProstate  ? PROSTATE_SYSTEM_PROMPT
-                  : isPathology ? PATHOLOGY_SYSTEM_PROMPT
-                  : isEndo      ? ENDO_SYSTEM_PROMPT
+  const sysPrompt = isProstateRP   ? PROSTATE_RP_SYSTEM_PROMPT
+                  : isOvary        ? OVARY_SYSTEM_PROMPT
+                  : isColon        ? COLON_SYSTEM_PROMPT
+                  : isKidney       ? KIDNEY_SYSTEM_PROMPT
+                  : isTwinPlacenta ? TWIN_PLACENTA_SYSTEM_PROMPT
+                  : isPlacenta     ? PLACENTA_SYSTEM_PROMPT
+                  : isLung         ? LUNG_SYSTEM_PROMPT
+                  : isProstate     ? PROSTATE_SYSTEM_PROMPT
+                  : isPathology    ? PATHOLOGY_SYSTEM_PROMPT
+                  : isEndo         ? ENDO_SYSTEM_PROMPT
                   : SYSTEM_PROMPT;
-  const execTool  = isProstateRP  ? executeProstateRPTool
-                  : isOvary     ? executeOvaryTool
-                  : isColon     ? executeColonTool
-                  : isKidney    ? executeKidneyTool
-                  : isPlacenta  ? executePlacentaTool
-                  : isLung      ? executeLungTool
-                  : isProstate  ? executeProstateTool
-                  : isPathology ? executePathologyTool
-                  : isEndo      ? executeEndoTool
+  const execTool  = isProstateRP   ? executeProstateRPTool
+                  : isOvary        ? executeOvaryTool
+                  : isColon        ? executeColonTool
+                  : isKidney       ? executeKidneyTool
+                  : isTwinPlacenta ? executeTwinPlacentaTool
+                  : isPlacenta     ? executePlacentaTool
+                  : isLung         ? executeLungTool
+                  : isProstate     ? executeProstateTool
+                  : isPathology    ? executePathologyTool
+                  : isEndo         ? executeEndoTool
                   : executeTool;
 
   let currentCase = caseState;
