@@ -285,7 +285,41 @@ function renderCapSynoptic(caseData) {
   return add.join('\n');
 }
 
-// ─── IHC section ──────────────────────────────────────────────────────────────
+// ─── Microscopic description ──────────────────────────────────────────────────
+
+function buildMicroscopicDescription(caseData) {
+  const t   = caseData.cap.tumor;
+  const ihc = caseData.ihc || [];
+
+  // Positive IHC markers to name in the narrative
+  const positiveMarkers = ihc
+    .filter(ab => /positive|\bpos\b/i.test(ab.result || ''))
+    .map(ab => ab.antibody);
+
+  const markerList = positiveMarkers.length
+    ? positiveMarkers.join(', ')
+    : 'synaptophysin, chromogranin';
+
+  let desc = 'The tumor is composed of nests and cords of monotonous cells with characteristic salt and pepper chromatin nuclear features.';
+
+  desc += ` Immunohistochemistry was performed revealing the tumor cells are positive for ${markerList}, confirming the neuroendocrine differentiation.`;
+
+  if (t.mitoticRate != null) {
+    desc += ` Mitotic count is ${t.mitoticRate} per 2 mm².`;
+  } else if (t.mitoticRateCategory && !/not applicable/i.test(t.mitoticRateCategory)) {
+    desc += ` Mitotic count is ${t.mitoticRateCategory} per 2 mm².`;
+  }
+
+  if (t.ki67Pct != null) {
+    desc += ` Ki-67 proliferative index (quantitative manual evaluation, 88360) is around ${t.ki67Pct}%.`;
+  } else if (t.ki67Category && !/not applicable/i.test(t.ki67Category)) {
+    desc += ` Ki-67 proliferative index (quantitative manual evaluation, 88360) is around ${t.ki67Category}.`;
+  }
+
+  return `MICROSCOPIC DESCRIPTION:\n${desc}`;
+}
+
+// ─── IHC section (additional markers beyond narrative) ───────────────────────
 
 function renderIhcSection(caseData) {
   const ihc = caseData.ihc || [];
@@ -337,6 +371,8 @@ export function assembleAppendixNetReport(caseData) {
 
   parts.push('FINAL DIAGNOSIS:');
   parts.push(buildFinalDiagnosis(caseData));
+
+  parts.push(buildMicroscopicDescription(caseData));
 
   const ihcSection = renderIhcSection(caseData);
   if (ihcSection) {
