@@ -93,16 +93,17 @@ export function ReportPreview({ caseState, update }: Props) {
   const isColon        = (caseState as any).organ === 'colon';
   const isOvary        = (caseState as any).organ === 'ovary';
   const isProstateRP   = (caseState as any).organ === 'prostate-resection';
+  const isAppendixNet  = (caseState as any).organ === 'appendix-net';
 
   const saveDraft = () => {
-    const prefix = isProstateRP ? 'prostate-rp' : isOvary ? 'ovary' : isColon ? 'colon' : isKidney ? 'kidney' : isEndo ? 'endo' : isPathology ? 'pathology' : isProstate ? 'prostate' : isLung ? 'lung' : isPlacenta ? 'placenta' : 'breast';
+    const prefix = isAppendixNet ? 'appendix-net' : isProstateRP ? 'prostate-rp' : isOvary ? 'ovary' : isColon ? 'colon' : isKidney ? 'kidney' : isEndo ? 'endo' : isPathology ? 'pathology' : isProstate ? 'prostate' : isLung ? 'lung' : isPlacenta ? 'placenta' : 'breast';
     downloadJson(`${prefix}_case_${caseState.receivedDate || 'draft'}.json`, { ...caseState, reportText });
   };
 
   const loadDraft = async () => {
     try {
       const data = (await pickJsonFile()) as AnyCase;
-      if ((data as any)?.cap || ['pathology','prostate','prostate-resection','lung','placenta','kidney'].includes((data as any)?.organ)) {
+      if ((data as any)?.cap || ['pathology','prostate','prostate-resection','lung','placenta','kidney','appendix-net'].includes((data as any)?.organ)) {
         update(() => data);
         setReportText(data.reportText || '');
       }
@@ -112,7 +113,7 @@ export function ReportPreview({ caseState, update }: Props) {
   };
 
   const c = caseState as any;
-  const bc = (isEndo || isPathology || isProstate || isProstateRP || isLung || isPlacenta || isKidney || isColon || isOvary) ? null : (caseState as CaseData);
+  const bc = (isEndo || isPathology || isProstate || isProstateRP || isLung || isPlacenta || isKidney || isColon || isOvary || isAppendixNet) ? null : (caseState as CaseData);
   const ec = isEndo ? (caseState as EndometrialCaseData) : null;
 
   const specimenList = c.specimens?.length
@@ -537,6 +538,42 @@ export function ReportPreview({ caseState, update }: Props) {
                 { label: 'p53', value: v(ec?.cap.specialStudies.p53) },
               ]} />
             </>
+          ) : isAppendixNet ? (
+            <>
+              <Section title="Procedure" rows={[
+                { label: 'Procedure', value: v(c.cap?.specimen?.procedure) },
+              ]} />
+              <Section title="Tumor" rows={[
+                { label: 'Site', value: v(c.cap?.tumor?.site) },
+                { label: 'Grade', value: v(c.cap?.tumor?.grade) },
+                { label: 'Size', value: c.cap?.tumor?.sizeCm != null ? `${c.cap.tumor.sizeCm} cm` : null },
+                { label: 'Extent', value: v(c.cap?.tumor?.tumorExtent) },
+                { label: 'Mitotic rate', value: c.cap?.tumor?.mitoticRate != null ? `${c.cap.tumor.mitoticRate}/2 mm²` : v(c.cap?.tumor?.mitoticRateCategory) },
+                { label: 'Ki-67', value: c.cap?.tumor?.ki67Pct != null ? `${c.cap.tumor.ki67Pct}%` : v(c.cap?.tumor?.ki67Category) },
+                { label: 'LVI', value: v(c.cap?.tumor?.lvi) },
+                { label: 'PNI', value: v(c.cap?.tumor?.pni) },
+              ]} />
+              <Section title="Margins" rows={[
+                { label: 'Status', value: v(c.cap?.margins?.status) },
+                { label: 'Closest distance', value: c.cap?.margins?.closestDistanceCm != null ? `${c.cap.margins.closestDistanceCm} cm` : null },
+              ]} />
+              <Section title="Lymph Nodes" rows={[
+                { label: 'Status', value: v(c.cap?.nodes?.status) },
+                { label: 'Positive/examined', value: (c.cap?.nodes?.nodesPositive != null && c.cap?.nodes?.nodesExamined != null) ? `${c.cap.nodes.nodesPositive}/${c.cap.nodes.nodesExamined}` : null },
+              ]} />
+              <Section title="Stage" rows={[
+                { label: 'pT', value: v(c.cap?.stage?.ptCategory) },
+                { label: 'pN', value: v(c.cap?.stage?.pnCategory) },
+                { label: 'pM', value: v(c.cap?.stage?.pmCategory) },
+                { label: 'y-prefix', value: c.cap?.stage?.yPrefix ? 'Yes' : null },
+              ]} />
+              {(c.ihc || []).length > 0 && (
+                <Section title="IHC" rows={(c.ihc as any[]).map((ab: any) => ({
+                  label: ab.antibody,
+                  value: v(ab.result),
+                }))} />
+              )}
+            </>
           ) : (
             <>
               <Section title="Procedure" rows={[
@@ -544,11 +581,11 @@ export function ReportPreview({ caseState, update }: Props) {
                 { label: 'Laterality', value: v(bc?.cap.specimen.laterality) },
               ]} />
               <Section title="Prior History" rows={[
-                { label: 'Radiology', value: v(bc?.priorHistory.radiology) },
-                { label: 'Radiologic size', value: bc?.priorHistory.radiologicSizeMm != null ? `${bc.priorHistory.radiologicSizeMm} mm` : null },
-                { label: 'Prior biopsy Dx', value: v(bc?.priorHistory.previousBiopsyResult) },
-                { label: 'Prior markers', value: v(bc?.priorHistory.previousCarcinomaMarkers) },
-                { label: 'Clip type', value: v(bc?.priorHistory.clipType) },
+                { label: 'Radiology', value: v(bc?.priorHistory?.radiology) },
+                { label: 'Radiologic size', value: bc?.priorHistory?.radiologicSizeMm != null ? `${bc.priorHistory.radiologicSizeMm} mm` : null },
+                { label: 'Prior biopsy Dx', value: v(bc?.priorHistory?.previousBiopsyResult) },
+                { label: 'Prior markers', value: v(bc?.priorHistory?.previousCarcinomaMarkers) },
+                { label: 'Clip type', value: v(bc?.priorHistory?.clipType) },
               ]} />
               <Section title="Tumor" rows={[
                 { label: 'Histologic type', value: v(bt?.histologicType) },
