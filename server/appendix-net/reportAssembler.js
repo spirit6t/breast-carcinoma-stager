@@ -158,12 +158,10 @@ function renderCapSynoptic(caseData) {
   add.push('');
 
   add.push('TUMOR');
-  if (t.site) {
-    const siteStr = t.site.includes('Other') && t.siteOther
-      ? `Other: ${t.siteOther}`
-      : t.site;
-    line('Tumor Site', siteStr);
-  }
+  const siteStr = t.site
+    ? (t.site.includes('Other') && t.siteOther ? `Other: ${t.siteOther}` : t.site)
+    : 'Not specified';
+  line('Tumor Site', siteStr);
 
   // Grade line
   if (t.grade) {

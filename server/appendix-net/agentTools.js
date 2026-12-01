@@ -3,7 +3,7 @@ import { createEmptyAppendixNetCase, computeAppendixNetPT, computeAppendixNetPN,
 export const APPENDIX_NET_TOOL_SCHEMAS = [
   {
     name: 'set_specimen',
-    description: 'Set procedure and optional received date. procedure: "Appendectomy" | "Right hemicolectomy" | "Other (specify)". CPT auto-set: appendectomy→88305, right hemicolectomy→88309.',
+    description: 'Set procedure and optional received date. procedure: "Appendectomy" | "Right hemicolectomy" | "Other (specify)". CPT auto-set: appendectomy→88304, right hemicolectomy→88309.',
     input_schema: {
       type: 'object',
       properties: {
@@ -218,7 +218,7 @@ Right hemicolectomy: proximal, distal, radial (posterior ascending colon), mesen
 - Ki-67 (MIB-1) — morphometric for grading (88360)
 
 ## CPT Billing
-- Appendectomy (simple) → 88305
+- Appendectomy → 88304
 - Right hemicolectomy → 88309
 - IHC 1st antibody per specimen → 88342; each additional → 88341
 - Ki-67 morphometric → 88360
@@ -256,7 +256,7 @@ export async function executeAppendixNetTool(toolName, toolInput, caseData) {
       // Set CPT on primary specimen
       const letter = (toolInput.specimenDesignation || 'A').toUpperCase();
       const existing = c.specimens.find(s => s.letter === letter);
-      const cpt = /hemicolectomy/i.test(cap.specimen.procedure || '') ? '88309' : '88305';
+      const cpt = /hemicolectomy/i.test(cap.specimen.procedure || '') ? '88309' : '88304';
       const spec = {
         letter,
         designation: toolInput.specimenDesignation
@@ -296,6 +296,15 @@ export async function executeAppendixNetTool(toolName, toolInput, caseData) {
       // Auto-compute pT from size and extent
       const pt = computeAppendixNetPT(t.sizeCm, t.tumorExtent);
       if (pt) cap.stage.ptCategory = pt;
+
+      // 88360 whenever Ki-67 index is reported
+      const hasKi67 = t.ki67Pct != null || (t.ki67Category && !/not applicable/i.test(t.ki67Category));
+      if (hasKi67) {
+        const primary = c.specimens.find(s => s.isPrimary) || c.specimens[0];
+        if (primary && !primary.cptAddons.includes('88360')) {
+          primary.cptAddons = [...(primary.cptAddons || []), '88360'];
+        }
+      }
 
       return { case: c, result: { ok: true, updated: 'tumor', ptCategory: cap.stage.ptCategory, grade: t.grade } };
     }
@@ -349,12 +358,14 @@ export async function executeAppendixNetTool(toolName, toolInput, caseData) {
         const primary = c.specimens.find(s => s.isPrimary) || c.specimens[0];
         if (primary) {
           const addons = [];
-          for (let i = 0; i < toolInput.ihc.length; i++) {
-            const ab = toolInput.ihc[i].antibody || '';
-            if (/ki.?67|mib.?1/i.test(ab)) {
+          let nonKi67Count = 0;
+          for (const ab of toolInput.ihc) {
+            const name = ab.antibody || '';
+            if (/ki.?67|mib.?1/i.test(name)) {
               if (!addons.includes('88360')) addons.push('88360');
             } else {
-              addons.push(i === 0 ? '88342' : '88341');
+              addons.push(nonKi67Count === 0 ? '88342' : '88341');
+              nonKi67Count++;
             }
           }
           primary.cptAddons = addons;
