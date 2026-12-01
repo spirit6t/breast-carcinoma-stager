@@ -1,4 +1,4 @@
-import type { CaseData, EndometrialCaseData, PathologyCaseData, ProstateCaseData, LungCaseData, PlacentaCaseData, TwinPlacentaCaseData, KidneyCaseData, ColonCaseData, OvaryCaseData, ProstateResectionCaseData, Mode } from './types';
+import type { CaseData, EndometrialCaseData, PathologyCaseData, ProstateCaseData, LungCaseData, PlacentaCaseData, TwinPlacentaCaseData, KidneyCaseData, ColonCaseData, OvaryCaseData, ProstateResectionCaseData, AppendixNetCaseData, Mode } from './types';
 
 export function computeDCISStage(
   cap: CaseData['cap']
@@ -526,3 +526,33 @@ export function createEmptyOvaryCase(): OvaryCaseData {
     caseComment: null,
   };
 }
+
+export function createEmptyAppendixNetCase(): AppendixNetCaseData {
+  return {
+    version: 1,
+    organ: 'appendix-net',
+    receivedDate: null,
+    specimens: [],
+    cap: {
+      specimen: { procedure: null, procedureOther: '' },
+      tumor: {
+        site: null, siteOther: '', grade: null,
+        mitoticRate: null, mitoticRateCategory: null,
+        ki67Pct: null, ki67Category: null,
+        sizeCm: null, tumorExtent: null,
+        lvi: null, pni: null, tumorComment: '',
+      },
+      margins: { status: null, closestMargins: [], closestDistanceCm: null, involvedMargins: [], marginComment: '' },
+      nodes: { status: null, nodesPositive: null, nodesExamined: null, nodeComment: '' },
+      metastasis: { sites: [] },
+      stage: { ptCategory: null, pnCategory: null, pmCategory: null, yPrefix: false, rPrefix: false, mModifier: false },
+      additionalFindings: [],
+    },
+    caseComment: '',
+    ihc: [],
+    ihcModifier: '',
+    reportText: '',
+    updatedAt: new Date().toISOString(),
+  };
+}
+

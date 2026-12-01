@@ -751,7 +751,66 @@ export interface ProstateResectionCaseData {
   caseComment: string | null;
 }
 
-export type AnyCase = CaseData | EndometrialCaseData | PathologyCaseData | ProstateCaseData | LungCaseData | PlacentaCaseData | TwinPlacentaCaseData | KidneyCaseData | ColonCaseData | OvaryCaseData | ProstateResectionCaseData;
+export interface AppendixNetCaseData {
+  version: number;
+  organ: 'appendix-net';
+  receivedDate: string | null;
+  specimens: Array<{
+    letter: string;
+    designation: string;
+    diagnosis?: string;
+    isPrimary?: boolean;
+    cpt?: string;
+    cptAddons?: string[];
+  }>;
+  cap: {
+    specimen: { procedure: string | null; procedureOther: string };
+    tumor: {
+      site: string | null;
+      siteOther: string;
+      grade: 'G1' | 'G2' | 'G3' | 'GX' | null;
+      mitoticRate: number | null;
+      mitoticRateCategory: string | null;
+      ki67Pct: number | null;
+      ki67Category: string | null;
+      sizeCm: number | null;
+      tumorExtent: string | null;
+      lvi: string | null;
+      pni: string | null;
+      tumorComment: string;
+    };
+    margins: {
+      status: string | null;
+      closestMargins: string[];
+      closestDistanceCm: number | null;
+      involvedMargins: string[];
+      marginComment: string;
+    };
+    nodes: {
+      status: string | null;
+      nodesPositive: number | null;
+      nodesExamined: number | null;
+      nodeComment: string;
+    };
+    metastasis: { sites: string[] };
+    stage: {
+      ptCategory: string | null;
+      pnCategory: string | null;
+      pmCategory: string | null;
+      yPrefix: boolean;
+      rPrefix: boolean;
+      mModifier: boolean;
+    };
+    additionalFindings: string[];
+  };
+  caseComment: string;
+  ihc: Array<{ antibody: string; result: string; clone?: string; percentage?: string; intensity?: string }>;
+  ihcModifier: string;
+  reportText: string;
+  updatedAt: string;
+}
+
+export type AnyCase = CaseData | EndometrialCaseData | PathologyCaseData | ProstateCaseData | LungCaseData | PlacentaCaseData | TwinPlacentaCaseData | KidneyCaseData | ColonCaseData | OvaryCaseData | ProstateResectionCaseData | AppendixNetCaseData;
 
 export interface Settings {
   provider: 'anthropic' | 'openai';

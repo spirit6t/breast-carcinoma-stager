@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import type { AnyCase, CaseData, PathologyCaseData, Settings } from './lib/types';
-import { createEmptyCase, createEmptyEndometrialCase, createEmptyPathologyCase, createEmptyProstateCase, createEmptyLungCase, createEmptyPlacentaCase, createEmptyTwinPlacentaCase, createEmptyKidneyCase, createEmptyColonCase, createEmptyOvaryCase, createEmptyProstateResectionCase, computeDCISStage, computeInvasiveStage } from './lib/caseModel';
+import { createEmptyCase, createEmptyEndometrialCase, createEmptyPathologyCase, createEmptyProstateCase, createEmptyLungCase, createEmptyPlacentaCase, createEmptyTwinPlacentaCase, createEmptyKidneyCase, createEmptyColonCase, createEmptyOvaryCase, createEmptyProstateResectionCase, createEmptyAppendixNetCase, computeDCISStage, computeInvasiveStage } from './lib/caseModel';
 import { autosaveCase, loadAutosavedCase, loadSettings, saveSettings } from './lib/storage';
 import { SettingsPanel } from './components/SettingsPanel';
 import { AgentPane } from './components/AgentPane';
 import { ReportPreview } from './components/ReportPreview';
 
-type OrganType = 'breast' | 'endometrium' | 'pathology' | 'prostate' | 'prostate-resection' | 'lung' | 'placenta' | 'placenta-twin' | 'kidney' | 'colon' | 'ovary';
+type OrganType = 'breast' | 'endometrium' | 'pathology' | 'prostate' | 'prostate-resection' | 'lung' | 'placenta' | 'placenta-twin' | 'kidney' | 'colon' | 'ovary' | 'appendix-net';
 
 function OrganSelector({ onSelect }: { onSelect: (organ: OrganType) => void }) {
   return (
@@ -68,6 +68,11 @@ function OrganSelector({ onSelect }: { onSelect: (organ: OrganType) => void }) {
           <div className="organ-card-title">Ovary / Fallopian Tube / Peritoneum</div>
           <div className="organ-card-desc">Oophorectomy / BSO / debulking — AJCC 8th + FIGO 2021 staging, p53 IHC, CRS, full CAP synoptic v1.5.0.0, CPT billing</div>
         </div>
+        <div className="organ-card" onClick={() => onSelect('appendix-net')}>
+          <div className="organ-card-icon">🧬</div>
+          <div className="organ-card-title">Appendix NET</div>
+          <div className="organ-card-desc">Well-differentiated neuroendocrine tumor (carcinoid) — appendectomy / right hemicolectomy, AJCC v9 pTNM, WHO G1–G3 grading (mitotic rate + Ki-67), full CAP synoptic v5.0.0.0, CPT billing</div>
+        </div>
       </div>
     </div>
   );
@@ -84,7 +89,7 @@ export default function App() {
   // Auto-compute breast staging only
   useEffect(() => {
     const org = (caseState as any)?.organ;
-    if (!caseState || org === 'endometrium' || org === 'pathology' || org === 'prostate' || org === 'prostate-resection' || org === 'lung' || org === 'placenta' || org === 'kidney' || org === 'colon' || org === 'ovary') return;  // eslint-disable-line no-unused-vars
+    if (!caseState || org === 'endometrium' || org === 'pathology' || org === 'prostate' || org === 'prostate-resection' || org === 'lung' || org === 'placenta' || org === 'kidney' || org === 'colon' || org === 'ovary' || org === 'appendix-net') return;  // eslint-disable-line no-unused-vars
     const bc = caseState as CaseData;
     const computed =
       bc.mode === 'excision-invasive'
@@ -145,6 +150,8 @@ export default function App() {
       ? createEmptyOvaryCase()
       : organ === 'prostate-resection'
       ? createEmptyProstateResectionCase()
+      : organ === 'appendix-net'
+      ? createEmptyAppendixNetCase()
       : createEmptyCase('excision-invasive');
     setCaseState(c);
     setSelectingOrgan(false);
@@ -195,6 +202,8 @@ export default function App() {
     ? 'Colorectal Carcinoma'
     : organ === 'ovary'
     ? 'Ovary / Fallopian Tube / Peritoneum'
+    : organ === 'appendix-net'
+    ? 'Appendix NET'
     : 'Breast Carcinoma';
 
   // Show organ selector if no case exists or user clicked New Case
